@@ -9,7 +9,7 @@ The name HOS has two meanings:
 
 # FAQ
 
-## 1. What is HOS?
+### 1. What is HOS?
 
 HOS is the fulfillment of a dream I've had since I was 13 ☺️
 
@@ -19,13 +19,13 @@ HOS is intended to be a game as well; the goal is that the UI will be a game, in
 
 The plan is to target [Raspberry Pi](https://www.raspberrypi.com)s initially, then expand to retro handheld consoles (like the [Miyoo Mini](https://www.keepretro.com/products/miyoo-mini)).
 
-## 2. Why Bevy?
+### 2. Why Bevy?
 
 HOS is an experiment. I want to see if it makes sense to build an OS around a game engine. As an example, My plan is to implement the various pieces of HOS (like the file system) using the ECS pattern. [Bevy ECS](https://bevyengine.org/learn/quick-start/getting-started/ecs/) is a good implementation of the ECS pattern, and so seems like a good platform to build on.
 
 Similarly, Bevy has a highly performant rendering engine and integrates well with libraries like [Rapier](https://rapier.rs).
 
-## 3. Why Rust?
+### 3. Why Rust?
 
 Well ... [this](https://github.blog/2023-08-30-why-rust-is-the-most-admired-language-among-developers/).
 

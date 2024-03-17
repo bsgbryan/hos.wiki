@@ -15,7 +15,7 @@ HOS is the fulfillment of a dream I've had since I was 13 ☺️
 
 HOS is an OS dedicated to running games - specifically, games built using [Bevy](https://bevyengine.org).
 
-HOS is intended to be a game as well; the goal is that the UI will be a game, possibly something akin to a top-down 16bit RPG.
+HOS is intended to be a game as well; the goal is that the UI will be a game, initially something akin to a top-down 16bit RPG.
 
 The plan is to target [Raspberry Pi](https://www.raspberrypi.com)s initially, then expand to retro handheld consoles (like the Miyoo Mini).
 

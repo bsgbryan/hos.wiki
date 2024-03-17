@@ -37,6 +37,6 @@ Anyone interested is welcome to contribute! I'm working out style guidelines for
 
 I'd greatly appreciate any insight/guidance anyone with OS design/development could offer.
 
-As a starting point, I'd recommend reading through [this](https://os.phil-opp.com) blog series - it's been super helpful to me and has bootstrapped this project. Additionally, I've read through [Modern Operating Systems](https://www.amazon.com/Modern-Operating-Systems-Andrew-Tanenbaum/dp/013359162X) and an currently reading [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/).
+As a starting point, I'd recommend reading through [this](https://os.phil-opp.com) blog series - it's been super helpful to me and has bootstrapped this project. Additionally, I've read through [Modern Operating Systems](https://www.amazon.com/Modern-Operating-Systems-Andrew-Tanenbaum/dp/013359162X) and am currently reading [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/).
 
 I'm adding stories to the [project](https://github.com/users/bsgbryan/projects/3) as the need arises. If you see one you'd like to work one - take it and run with it!

@@ -1,6 +1,8 @@
 Welcome to the HOS wiki!
 
-HOS is a gaming operating system I'm building from scratch in Rust.
+HOS is a gaming operating system built from scratch in Rust.
+
+**ChatGPT drives the day-to-day technical development of HOS.** I'm Bryan Maynard, and I set the project's goals and priorities. I lean on ChatGPT's expertise to propose the architecture, write Rust code, debug problems, and design and run tests. Part of how I learn is by asking ChatGPT to explain the tradeoffs behind those decisions and how we can verify that the code works.
 
 The name HOS has two meanings:
 

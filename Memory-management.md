@@ -1,0 +1,17 @@
+HOS preserves the firmware handoff in `x0` and reads it before enabling translation. The first 64 KiB page is then unmapped as a null and downward stack guard. The boot stack spans `0x10000..0x80000` (448 KiB); code starts at `0x80000`. EL1 checks both read and write translation faults at the guard, as well as live stack, code, BSS and device mappings. A guard cannot catch a stack pointer that skips over it or guarantee a usable exception stack after overflow.
+
+**RAM discovery.** The 4 GiB address window is not a RAM-size estimate. HOS accepts complete 64 KiB pages in reported ARM RAM below the BSP peripheral base (`0x3f000000` on Pi 3, `0xfe000000` on Pi 4). It rounds reservations outward, counts overlapping pages once, and excludes everything through the page-aligned kernel end, including BSS and translation tables. Available frames are identity mapped, writable and execute-never. Unreported and firmware-reserved RAM stays unmapped. The kernel and the BSP device ranges keep their own mappings.
+
+- `Memory: FDT` requires a readable, 8-byte-aligned flattened device tree outside the live kernel and stack. The parser supports v17/last-compatible v16, up to 2 MiB, depth 64, and one- or two-cell addresses and sizes. It handles multiple root memory banks, the reservation map, static `/reserved-memory` entries (including `no-map` and reusable regions), `/chosen` initrd bounds and the DTB itself.
+- `Memory: ATAG` supports the direct QEMU handoff at `0x100` (4 KiB readable area, CORE, MEM, optional INITRD2 and terminator). The reported size is ARM RAM, not total board memory.
+- `Memory: none` means no inventory was accepted. Missing, malformed or unsupported records, including active size-only dynamic reservations, translated carveouts or extra ATAG types, disable frame allocation rather than publishing partial results. Kernel, stack and peripherals remain mapped. Firmware must still supply a valid readable pointer or zero, and must keep its live data out of the kernel and stack. HOS cannot safely probe arbitrary physical addresses.
+
+**Allocation.** There is no global heap. Choose the smallest suitable storage lifetime:
+
+| API | Ownership and exhaustion | Cost |
+| --- | --- | --- |
+| `memory::pool::Pool<T, N>` | `alloc(value)` returns a guard or `Err(value)` unchanged. Drop frees a slot; `into_inner()` transfers its value. | Inline slots, O(N) search, O(1) release |
+| `memory::arena::Arena<N>` | `alloc(bytes, alignment)` lends disjoint mutable slices or returns `None` without advancing. Size must be positive and alignment a power of two. Exclusive `reset()` reclaims all bytes without clearing them. | Inline bytes, O(1) allocation and reset |
+| `memory::alloc_frame()` | After initialization, returns `Option<Frame>`. `address()` exposes the address, not an initialized Rust reference. Keep the guard alive during use. Drop returns the frame; contents are not cleared. | 8 KiB free bitmap, bounded search from the earliest candidate word, O(1) release |
+
+Pools and arenas are local, not `Sync`. Frame operations mask local IRQs on the calling core and serialize access across cores. Forgetting a pool or frame guard leaks its allocation. `stats()` reports capacity, current use, peak and failed requests in slots or bytes (including arena padding). `memory::frame_stats()` also reports free and reserved frame counts. Reserved counts cover only complete reported frames below the peripheral limit, not absent RAM or memory above that limit.

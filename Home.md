@@ -9,6 +9,28 @@ The name HOS has two meanings:
 * Happy Operating System
 * Hydrogen, Oxygen, and Sulphur
 
+# Documentation
+
+## Kernel
+
+- [Multicore execution](https://github.com/bsgbryan/hos/wiki/Multicore-execution)
+- [Inter-core communication](https://github.com/bsgbryan/hos/wiki/Inter-core-communication)
+- [Memory management](https://github.com/bsgbryan/hos/wiki/Memory-management)
+- [Cooperative tasks](https://github.com/bsgbryan/hos/wiki/Cooperative-tasks)
+- [Tickless time and deadlines](https://github.com/bsgbryan/hos/wiki/Tickless-time-and-deadlines)
+
+## Serial I/O
+
+- [Asynchronous UART writes](https://github.com/bsgbryan/hos/wiki/Asynchronous-UART-writes)
+- [UART interrupts and idle](https://github.com/bsgbryan/hos/wiki/UART-interrupts-and-idle)
+
+## Development and testing
+
+- [Native development tools](https://github.com/bsgbryan/hos/wiki/Native-development-tools)
+- [Editor and Cargo checks](https://github.com/bsgbryan/hos/wiki/Editor-and-Cargo-checks)
+- [Boot validation](https://github.com/bsgbryan/hos/wiki/Boot-validation)
+- [Physical UART smoke test (pending)](https://github.com/bsgbryan/hos/wiki/Physical-UART-smoke-test-%28pending%29)
+
 # FAQ
 
 ### 1. What is HOS?

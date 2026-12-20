@@ -21,7 +21,7 @@ The name HOS has two meanings:
 
 ## Simulation architecture
 
-- [Legion and HOS: one simulation, two hosts (proposal)](Legion-and-HOS)
+- [Legion and HOS: one simulation, two hosts (portable core and simulation design)](Legion-and-HOS)
 
 ## Serial I/O
 

@@ -1,6 +1,8 @@
 # Legion and HOS: one simulation, two hosts
 
-**Design proposal, not a shipped interface.** At HOS v0.32.0 the ECS is still in `src/ecs.rs` and `src/ecs/runner.rs`. The desktop runs statically linked applications. There is no Legion compiler, Wasm game loader in HOS, or portable save guarantee. This page describes the intended migration and how to check it.
+**Approved direction, not a shipped interface.** Bryan Maynard approved strict deterministic gameplay with platform-specific presentation. Phase 23 extracts the core; phases 24–28 remain pending. Catalog and manifest design awaits consultation with Bryan. See the [Legion design wiki](https://github.com/bsgbryan/legion/wiki/Home).
+
+HOS v0.33.0 pins [Legion v0.1.0](https://github.com/bsgbryan/legion/tree/58e3a396032e735eb9a30bcf1e20c832aaa27181). `src/ecs.rs` re-exports the core. `src/ecs/runner.rs` retains the channel, scheduler and callbacks. The portable runner owns pending ticks and blocks conflicting edits until completion. The desktop runs statically linked applications. There is no Legion compiler, Wasm game loader in HOS, or portable save guarantee. This page describes the intended migration and how to check it.
 
 ## Follow one action through the design
 
@@ -28,7 +30,7 @@ The current HOS world supports 128 entities, eight component IDs and eight syste
 
 ## HOS owns scheduling and devices
 
-Extract the world, typed stores, queries, deferred changes and resumable execution into a platform-independent core. Keep HOS channels, worker notifications, scheduler steps and alarm policy in HOS. Use caller-provided storage without a global allocator. A bare-metal build must not depend on a Wasm engine, a hosted compiler or a new polling task.
+Legion provides the world, typed stores, queries, deferred changes and resumable execution in a platform-independent core. Keep HOS channels, worker notifications, scheduler steps and alarm policy in HOS. Use caller-provided storage without a global allocator. A bare-metal build must not depend on a Wasm engine, a hosted compiler or a new polling task.
 
 The host decides when work is due. Legion decides how much simulated time a completed tick represents. At 50 Hz each tick advances 20 ms regardless of display refresh. Sample input once per tick. If a work budget expires, preserve the cursor, yield to the [scheduler](Cooperative-tasks), then resume without applying input twice. Publish only completed ticks. Bound individual callbacks too: a budget between systems cannot interrupt one unbounded system. Keep the previous presentation visible while work is pending.
 
@@ -40,13 +42,13 @@ The later HOS application SDK should expose lifecycle, normalized input, present
 
 A small versioned interface should cover requirements, initialization, input, stepping, completed output, statistics, reset, disposal and optional snapshot/restore. Validate sizes, offsets, alignment, versions and buffer lifetimes. Do not hold a typed view across memory growth or buffer reuse. Keep the simulation private rather than treating its layout as an API. Avoid per-entity allocations and count real copies, including GPU upload costs.
 
-Frea can adapt Finesse input, Kali pacing and Yggdrasil profiling around a step. A presentation packet might contain camera data, sprite instances, UI changes and audio events. Consume one-shot effects once, even when drawing a frame repeatedly. Assets and devices remain host-owned. Presentation must not feed device-dependent values back into game rules.
+Frea treats the compiled game as a black box: no world access, rule callbacks or runtime compilation of game source. Frea can adapt Finesse input, Kali pacing and Yggdrasil profiling around a step. A presentation packet might contain camera data, sprite instances, UI changes and audio events. Consume one-shot effects once, even when drawing a frame repeatedly. Assets and devices remain host-owned. Presentation must not feed device-dependent values back into game rules.
 
-## Replay policy: decision pending
+## Replay policy: strict authoritative gameplay approved
 
 **Strict gameplay** means that identical compatible game rules, initial state, seed and tick-indexed inputs produce identical canonical gameplay state and ordered gameplay events after every completed tick. It does not require identical pixels, memory addresses or frame times. Define arithmetic, overflow, iteration order, random streams and command ordering. Integer units or fixed-point arithmetic are useful when a rounding difference could change a collision or a hit.
 
-**Relaxed numeric behavior** can be useful for visual effects. Two particles landing a fraction of a pixel apart may be fine. If their position decides whether a projectile hit, the same difference can change the rest of a replay. Keep relaxed presentation outside authoritative gameplay by default. A future opt-in relaxed simulation would need separate error budgets and could not promise exact cross-host replay.
+**Relaxed numeric behavior** can be useful for visual effects. Two particles landing a fraction of a pixel apart may be fine. If their position decides whether a projectile hit, the same difference can change the rest of a replay. Keep relaxed effects strictly outside authoritative gameplay. There is no relaxed gameplay mode in the approved design. Changing render rate, worker completion order or scheduler slice size must not change a completed tick. Compare ordered events as well as logical state; identical final positions can hide a duplicate hit.
 
 Save logical values with explicit schema and game identity, not raw memory or boot-local handles. Test compatibility separately from determinism: two hosts can read the same checkpoint yet diverge a tick later. Reject incompatible saves without changing the live world.
 
@@ -61,8 +63,11 @@ Save logical values with explicit schema and game identity, not raw memory or bo
 | 27: HOS SDK | Exercise application capability checks, failure recovery, suspension, storage handoff and exhausted budgets. |
 | 28: shared game | Replay one fixture on native Rust, Wasm and both Pi targets; compare canonical state at tick boundaries and restore saves in both directions. |
 
-Require unit, integration, performance, stress and diagnostics coverage for behavioral changes, plus cross-target conformance. Include failure and recovery, not just happy paths. Keep strict lint and linker checks. Record versions, workloads, baselines and budgets. [QEMU boot validation](Boot-validation) is not a hardware benchmark. Physical Pi testing remains separate.
+Legion requires seven automated test categories for behavioral changes; see the [Legion validation plan](https://github.com/bsgbryan/legion/wiki/Validation). The five HOS categories still apply to kernel work. Include failure and recovery, not just happy paths. Keep strict lint and linker checks. Record versions, workloads, baselines and budgets. [QEMU boot validation](Boot-validation) is not a hardware benchmark. Physical Pi testing remains separate.
 
 ## Design history
 
 Bryan Maynard selected ahead-of-time compilation, trusted compile-time extensions, declarative source, compiled-only simulation and host-owned presentation. ChatGPT drafted this HOS wiki extension (`Home.md` and `Legion-and-HOS.md`) against wiki revision `b44e93b` and HOS `f531ccc`. The HOS ECS originates at `d7acf10`; preserve its existing MIT OR Apache-2.0 declarations and notices. This page imports no implementation and grants no new software permissions. Review new component boundaries separately. Frea’s existing Legion credits [Maxwell Forbes](https://maxwellforbes.com/posts/typescript-ecs-implementation/); preserve that history when migrating Frea.
+
+
+This revision extends HOS wiki `3de7906`. Bryan approved strict gameplay determinism, host-specific presentation and the seven-category Legion test requirement. ChatGPT updated `Home.md` and `Legion-and-HOS.md` to record those decisions and link the planned design. These are extensions of existing MIT OR Apache-2.0 HOS documentation, not software or a change to earlier grants. Bryan’s separate Legion approval applies only to rights he holds; see the [wiki provenance record](https://github.com/bsgbryan/legion/wiki/Provenance).

@@ -19,6 +19,10 @@ The name HOS has two meanings:
 - [Cooperative tasks](https://github.com/bsgbryan/hos/wiki/Cooperative-tasks)
 - [Tickless time and deadlines](https://github.com/bsgbryan/hos/wiki/Tickless-time-and-deadlines)
 
+## Simulation architecture
+
+- [Legion and HOS: one simulation, two hosts (proposal)](Legion-and-HOS)
+
 ## Serial I/O
 
 - [Asynchronous UART writes](https://github.com/bsgbryan/hos/wiki/Asynchronous-UART-writes)

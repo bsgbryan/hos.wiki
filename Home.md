@@ -1,6 +1,6 @@
 Welcome to the HOS wiki!
 
-HOS is an operating system focused on running games built using [Bevy](https://bevyengine.org).
+HOS is a gaming operating system I'm building from scratch in Rust.
 
 The name HOS has two meanings:
 
@@ -13,17 +13,15 @@ The name HOS has two meanings:
 
 HOS is the fulfillment of a dream I've had since I was 13 ☺️
 
-HOS is an OS dedicated to running games - specifically, games built using [Bevy](https://bevyengine.org).
-
-HOS is intended to be a game as well; the goal is that the UI will be a game, initially something akin to a top-down 16bit RPG.
+I want HOS to run games and to be a game itself. The plan is to make the user interface playable, starting with something like a top-down 16-bit RPG.
 
 The plan is to target [Raspberry Pi](https://www.raspberrypi.com)s initially, then expand to retro handheld consoles (like the [Miyoo Mini](https://www.keepretro.com/products/miyoo-mini)).
 
-### 2. Why Bevy?
+### 2. Why build everything from scratch?
 
-HOS is an experiment. I want to see if it makes sense to build an OS around a game engine. As an example, My plan is to implement the various pieces of HOS (like the file system) using the ECS pattern. [Bevy ECS](https://bevyengine.org/learn/quick-start/getting-started/ecs/) is a good implementation of the ECS pattern, and so seems like a good platform to build on.
+I want to understand how every layer works and make it possible for others to learn alongside me. That means building the kernel, OS services, game runtime, renderer, and playable interface ourselves rather than relying on third-party engines, frameworks, or libraries to implement them.
 
-Similarly, Bevy has a highly performant rendering engine and integrates well with libraries like [Rapier](https://rapier.rs).
+HOS is also an experiment. Can ideas from game development help us design an operating system? For example, I'd like to build an entity-component system (ECS) from scratch and explore whether it's a good fit for services like the filesystem.
 
 ### 3. Why Rust?
 

@@ -1,10 +1,32 @@
 # Legion and HOS: one simulation, two hosts
 
-**Approved direction, not a shipped interface.** Bryan Maynard approved strict deterministic gameplay with platform-specific presentation. Phase 23 extracts the core; phases 24–28 remain pending. Catalog and manifest design awaits consultation with Bryan. See the [Legion design wiki](https://github.com/bsgbryan/legion/wiki/Home).
+**Two villages, two very different jobs.** Walking around the HOS desktop doesn’t run the specialized Legion village. The first is a HOS application. The second is an independent compiler experiment. They share a direction, not a running game session.
 
 HOS v0.33.0 pins [Legion v0.1.0](https://github.com/bsgbryan/legion/tree/58e3a396032e735eb9a30bcf1e20c832aaa27181). `src/ecs.rs` re-exports the core. `src/ecs/runner.rs` retains the channel, scheduler and callbacks. The portable runner owns pending ticks and blocks conflicting edits until completion. The desktop runs statically linked applications. There is no Legion compiler, Wasm game loader in HOS, or portable save guarantee. This page describes the intended migration and how to check it.
 
-## Follow one action through the design
+## Can three workers move the same player?
+
+Try `make test_ecs BSP=rpi3` in a prepared HOS checkout. Replace `rpi3` with `rpi4` for a separate run. Three workers submit ticks, but only core 0 ever touches the world. Why not give each worker a mutable reference? Imagine one removing a row just as another was about to read it.
+
+```mermaid
+sequenceDiagram
+  participant W as Worker
+  participant Q as HOS queue
+  participant C as Core 0
+  participant L as Legion runner
+  W->>Q: Submit one tick by value
+  Q-->>C: Publish readiness and notify if needed
+  C->>L: Step the active request
+  L-->>C: Pending
+  C->>C: Yield to the scheduler
+  C->>L: Resume the same request
+  L-->>C: Ready after remaining batches
+  C->>C: Invoke completion outside the lock
+```
+
+A full queue returns the request to the producer. A pending tick already belongs to core 0. Confusing those two cases can turn one movement into two. [The test](https://github.com/bsgbryan/hos/blob/main/src/runtime/ecs_test.rs) counts **399 ticks, 19,152 matches and 2,396 runner turns**. Can you account for the last two turns? [Work through the arithmetic](https://github.com/bsgbryan/hos/blob/main/ARCHITECTURE.md#kernel-api-the-ecs-dispatcher).
+
+## Follow one action through the proposed host design
 
 Imagine the player presses Right while walking toward a locked door. On a Pi the HOS input adapter samples the command. In a browser Frea normalizes the corresponding controller action. Each host submits the same action for tick 100. The compiled Rust simulation moves the player, resolves the wall collision, checks for a key, and publishes a completed frame with a locked-door cue. HOS draws pixels; Frea can submit sprite instances to WebGPU. Neither renderer decides whether the door opens.
 
@@ -54,14 +76,14 @@ Save logical values with explicit schema and game identity, not raw memory or bo
 
 ## Migration and evidence required
 
-| Phase | Evidence before calling it complete |
+| Phase | What’s true today or still needs evidence |
 | --- | --- |
-| 23: extract core | Preserve existing HOS behavior, bounded turns and idle policy. Test native, both emulated Pi boards and bare Wasm compilation. |
-| 24: catalog and manifest | Round-trip canonical fixtures; reject corrupt sections, version mismatches, cycles and excessive capacity with precise diagnostics. |
-| 25: specialize | Compare generic and generated execution, artifact contents, compile time, memory use and per-tick costs on equivalent workloads. |
-| 26: Frea | Run browser and Bun integration tests; measure calls, copies, startup and presentation. Verify no JavaScript systems execute. |
-| 27: HOS SDK | Exercise application capability checks, failure recovery, suspension, storage handoff and exhausted budgets. |
-| 28: shared game | Replay one fixture on native Rust, Wasm and both Pi targets; compare canonical state at tick boundaries and restore saves in both directions. |
+| 23 · Portable core | HOS has a pinned native adapter. The tests above exercise its bounded turns. |
+| 24–27 · Legion tooling | Independent Composition, discovery, [requirements](https://github.com/bsgbryan/legion/wiki/Reproducible-builds) and authoring tools exist. None runs inside HOS. |
+| 28 · Specialization | The local Legion 0.6.0 work tests fixed village roles natively and in Wasm. A bare-metal archive is not a linked, booted HOS game. |
+| 29 · Proposed Frea SDK | Check browser and Bun integration, ownership, calls and copies before claiming parity. |
+| 30 · Proposed HOS SDK | Check capabilities, failure recovery, suspension, storage handoff and exhausted budgets. |
+| 31 · Proposed shared game | Compare completed ticks across hosts and test restore compatibility in both directions. |
 
 Legion requires seven automated test categories for behavioral changes; see the [Legion validation plan](https://github.com/bsgbryan/legion/wiki/Validation). The five HOS categories still apply to kernel work. Include failure and recovery, not just happy paths. Keep strict lint and linker checks. Record versions, workloads, baselines and budgets. [QEMU boot validation](Boot-validation) is not a hardware benchmark. Physical Pi testing remains separate.
 
@@ -71,3 +93,5 @@ Bryan Maynard selected ahead-of-time compilation, trusted compile-time extension
 
 
 This revision extends HOS wiki `3de7906`. Bryan approved strict gameplay determinism, host-specific presentation and the seven-category Legion test requirement. ChatGPT updated `Home.md` and `Legion-and-HOS.md` to record those decisions and link the planned design. These are extensions of existing MIT OR Apache-2.0 HOS documentation, not software or a change to earlier grants. Bryan’s separate Legion approval applies only to rights he holds; see the [wiki provenance record](https://github.com/bsgbryan/legion/wiki/Provenance).
+
+At Bryan’s request, ChatGPT extended `Home.md`, `UART-interrupts-and-idle.md` and `Legion-and-HOS.md` from wiki `8b8888d` using the existing HOS v0.33.0 sources and Legion 0.6.0 results. Original documentation and diagrams under the existing HOS documentation terms. See the [HOS provenance record](https://github.com/bsgbryan/hos/blob/main/PROVENANCE.md) and [source credits](https://github.com/bsgbryan/hos/blob/main/THIRD_PARTY.md).

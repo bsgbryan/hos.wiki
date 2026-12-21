@@ -11,6 +11,8 @@ The name HOS has two meanings:
 
 # Documentation
 
+**New to kernel work?** Try [catching a keypress just as core 0 goes to sleep](UART-interrupts-and-idle). Then [follow that byte through the kernel](https://github.com/bsgbryan/hos/blob/main/ARCHITECTURE.md), or [predict how many turns a simulation tick takes](Legion-and-HOS).
+
 ## Kernel
 
 - [Multicore execution](https://github.com/bsgbryan/hos/wiki/Multicore-execution)

@@ -80,12 +80,21 @@ Save logical values with explicit schema and game identity, not raw memory or bo
 | --- | --- |
 | 23 · Portable core | HOS has a pinned native adapter. The tests above exercise its bounded turns. |
 | 24–27 · Legion tooling | Independent Composition, discovery, [requirements](https://github.com/bsgbryan/legion/wiki/Reproducible-builds) and authoring tools exist. None runs inside HOS. |
-| 28 · Specialization | The local Legion 0.6.0 work tests fixed village roles natively and in Wasm. A bare-metal archive is not a linked, booted HOS game. |
-| 29 · Proposed Frea SDK | Check browser and Bun integration, ownership, calls and copies before claiming parity. |
-| 30 · Proposed HOS SDK | Check capabilities, failure recovery, suspension, storage handoff and exhausted budgets. |
-| 31 · Proposed shared game | Compare completed ticks across hosts and test restore compatibility in both directions. |
+| 28 · Specialization | Published Legion 0.6.0 tests fixed village roles natively and in Wasm. A bare-metal archive is not a linked, booted HOS game. |
+| 29 · Proposed world contract | Define an unattended run, permitted observation, control handoff and compatible restore. |
+| 30 · Proposed Frea SDK | Check browser and Bun integration, ownership, calls and copies before claiming parity. |
+| 31 · Proposed HOS SDK | Check capabilities, failure recovery, suspension, storage handoff and exhausted budgets. |
+| 32 · Proposed persistent island | [Compare the same island](https://github.com/bsgbryan/legion/wiki/Validation#the-island-experiment) with no viewer, a top-down view and a 3D view. Test restore in both directions. |
 
 Legion requires seven automated test categories for behavioral changes; see the [Legion validation plan](https://github.com/bsgbryan/legion/wiki/Validation). The five HOS categories still apply to kernel work. Include failure and recovery, not just happy paths. Keep strict lint and linker checks. Record versions, workloads, baselines and budgets. [QEMU boot validation](Boot-validation) is not a hardware benchmark. Physical Pi testing remains separate.
+
+## Beyond the first board
+
+If the display goes dark halfway through a ferry crossing, does the boat stop? Not because of the display. A running host still owes the world its scheduled work. Suspending the application is a separate decision with an explicit time policy. A top-down host can draw a boat with a few pixels without simplifying who got aboard.
+
+Bryan’s long-term goal includes bare-metal Intel and AMD x86-64 systems, larger RAM configurations, SSDs including NVMe, and selected Intel, AMD and NVIDIA graphics alongside Raspberry Pi. **These are research directions, not supported devices.** First prove a second boot, interrupt, timer and memory path under emulation. Then investigate device discovery, DMA isolation, queue exhaustion and recovery before trusting storage with a world. Measure physical boards separately.
+
+Could the same ripples run on a Pi GPU? Investigate VideoCore IV and VI separately. SPIR-V can encode shader operations; it cannot initialize either device. A native backend would still need validation, translation to device instructions, resource ownership, synchronization, submission and recovery. Check documentation and firmware permissions per device. Compare CPU rendering with a small accelerated workload including transfers and waits before choosing a native API. Neither WebGPU nor Vulkan is a prerequisite for the island.
 
 ## Design history
 
@@ -95,3 +104,5 @@ Bryan Maynard selected ahead-of-time compilation, trusted compile-time extension
 This revision extends HOS wiki `3de7906`. Bryan approved strict gameplay determinism, host-specific presentation and the seven-category Legion test requirement. ChatGPT updated `Home.md` and `Legion-and-HOS.md` to record those decisions and link the planned design. These are extensions of existing MIT OR Apache-2.0 HOS documentation, not software or a change to earlier grants. Bryan’s separate Legion approval applies only to rights he holds; see the [wiki provenance record](https://github.com/bsgbryan/legion/wiki/Provenance).
 
 At Bryan’s request, ChatGPT extended `Home.md`, `UART-interrupts-and-idle.md` and `Legion-and-HOS.md` from wiki `8b8888d` using the existing HOS v0.33.0 sources and Legion 0.6.0 results. Original documentation and diagrams under the existing HOS documentation terms. See the [HOS provenance record](https://github.com/bsgbryan/hos/blob/main/PROVENANCE.md) and [source credits](https://github.com/bsgbryan/hos/blob/main/THIRD_PARTY.md).
+
+Bryan Maynard set the world-host direction. ChatGPT updated the roadmap and hardware outlook in `Legion-and-HOS.md` from `a01d6a7` under the same documentation terms. No new hardware support or licensing decision.

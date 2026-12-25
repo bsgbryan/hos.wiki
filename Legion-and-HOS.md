@@ -1,5 +1,7 @@
 # Legion and HOS: one simulation, two hosts
 
+Bryan Maynard’s vision: **HOS is a bare-metal runtime for Legion. Frea is a browser runtime for Legion.** If the display goes dark, the same world should keep its history. This is a destination, not a claim of host parity. Mira (ChatGPT) added this framing to the existing guide at Bryan’s request.
+
 **Two villages, two very different jobs.** Walking around the HOS desktop doesn’t run the specialized Legion village. The first is a HOS application. The second is an independent compiler experiment. They share a direction, not a running game session.
 
 HOS v0.33.0 pins [Legion v0.1.0](https://github.com/bsgbryan/legion/tree/58e3a396032e735eb9a30bcf1e20c832aaa27181). `src/ecs.rs` re-exports the core. `src/ecs/runner.rs` retains the channel, scheduler and callbacks. The portable runner owns pending ticks and blocks conflicting edits until completion. The desktop runs statically linked applications. There is no Legion compiler, Wasm game loader in HOS, or portable save guarantee. This page describes the intended migration and how to check it.
